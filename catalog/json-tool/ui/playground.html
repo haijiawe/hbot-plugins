@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>JSON 格式化 · 交互式示例</title>
+    <link rel="stylesheet" href="./playground.css" />
+    <script src="./playground.js" defer></script>
+  </head>
+  <body>
+    <main class="wrap">
+      <h1>交互式工作面示例</h1>
+      <p class="hint" id="status">等待宿主初始化…</p>
+      <label for="json-input">JSON 文本</label>
+      <textarea id="json-input" rows="6">{"b":2,"a":[1,2,3]}</textarea>
+      <div class="actions">
+        <button id="run" type="button">格式化</button>
+      </div>
+      <pre id="output" aria-live="polite">尚未运行。</pre>
+    </main>
+  </body>
+</html>

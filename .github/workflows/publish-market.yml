@@ -1,0 +1,58 @@
+name: publish-market
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'catalog/**'
+      - 'revocations.json'
+      - 'scripts/**'
+      - '.github/workflows/publish-market.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-market
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Pack and sign market index
+        env:
+          MARKET_KEY_PEM: ${{ secrets.MARKET_KEY_PEM }}
+        run: |
+          set -euo pipefail
+          if [ -z "${MARKET_KEY_PEM:-}" ]; then
+            echo "::error::MARKET_KEY_PEM secret is not configured"
+            exit 1
+          fi
+          KEY="$RUNNER_TEMP/market-key.pem"
+          printf '%s' "$MARKET_KEY_PEM" > "$KEY"
+          if [ -f revocations.json ]; then
+            node scripts/pack-plugin-market.mjs pack --catalog catalog --key "$KEY" --out . --revocations revocations.json
+          else
+            node scripts/pack-plugin-market.mjs pack --catalog catalog --key "$KEY" --out .
+          fi
+          rm -f "$KEY"
+      - name: Verify signatures and package hashes
+        run: node scripts/verify-market.mjs
+      - name: Commit signed artifacts
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "market artifacts already up to date"
+            exit 0
+          fi
+          git config user.name "hbot-market-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add market.json
+          while IFS= read -r file; do git add -- "$file"; done < <(node -e "const m=require('./market.json'); for (const p of m.plugins) console.log(p.file)")
+          git commit -m "chore: publish signed plugin market [skip ci]"
+          git push

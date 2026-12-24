@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "hbot.plugin-market/v1",
+  "plugins": [
+    {
+      "id": "json-tool",
+      "name": "JSON 格式化",
+      "version": "1.0.0",
+      "description": "只读的 JSON 解析与格式化；用于验证可选 Node 插件传输、配置表单、声明式与交互式插件工作面。",
+      "category": "工具",
+      "tags": [
+        "JSON",
+        "格式化",
+        "示例"
+      ],
+      "author": "HBot 示例",
+      "homepage": "https://github.com/haijiawe/H-Bot",
+      "file": "json-tool-1.0.0.json",
+      "sha256": "7827e15ba93106b3e2d97b8e95b4f2e74a4fb5097fcf7f4cf349e6a7916de1cf",
+      "size": 15663,
+      "signature": "rzEs7milI+vbSOWOj9Iri4WprJYP8u5AZietzu3+RDGZsItW3ab3hWsfJk2ksOgFKAHt2kPVcy+XhdvETPqhDw=="
+    }
+  ]
+}

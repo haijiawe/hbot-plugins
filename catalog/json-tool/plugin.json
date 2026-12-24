@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "hbot.plugin/v1",
+  "id": "json-tool",
+  "name": "JSON 格式化",
+  "version": "1.0.0",
+  "minHostVersion": "0.1.0",
+  "description": "只读的 JSON 解析与格式化；用于验证可选 Node 插件传输、配置表单、声明式与交互式插件工作面。",
+  "readme": "这是一个可选 Node 传输的示例插件。\n在配置里选缩进并保存，再在「工作面」里直接试跑 json.pretty。\n「交互式示例」在独立本机沙盒 origin 中运行，只通过 postMessage 调用本插件工具，不能访问宿主或网络。",
+  "changelog": "v1.0.0\n- 新增 JSON 格式化工具与配置表单\n- 新增声明式使用说明与交互式沙盒示例",
+  "category": "工具",
+  "tags": ["JSON", "格式化", "示例"],
+  "author": "HBot 示例",
+  "homepage": "https://github.com/haijiawe/H-Bot",
+  "permissions": ["command"],
+  "configSchema": {
+    "type": "object",
+    "properties": {
+      "indent": {
+        "type": "integer",
+        "enum": [2, 4],
+        "default": 2,
+        "title": { "default": "Indent spaces", "zh": "缩进空格数" },
+        "description": { "default": "Spaces per indent level", "zh": "输出缩进的空格数" }
+      }
+    }
+  },
+  "ui": {
+    "pages": [
+      {
+        "id": "overview",
+        "title": "使用说明",
+        "description": "在配置里选缩进，再在下面直接试跑。",
+        "permissions": ["command"],
+        "widgets": [
+          { "kind": "text", "title": "步骤", "body": "1. 在「配置」里选择缩进并保存。\n2. 在下面填一段 JSON 试跑。\n3. 启用后 Bot 也能通过 plugin__json_tool__json_pretty 调用。" },
+          { "kind": "kv", "title": "参数", "items": [{ "label": "text", "value": "必填，要格式化的 JSON 文本" }] },
+          { "kind": "tool", "title": "立即试跑", "toolId": "json.pretty", "args": { "text": "{\"a\":1}" } }
+        ]
+      }
+    ],
+    "interactive": [
+      {
+        "id": "playground",
+        "title": "交互式示例",
+        "description": "在独立沙盒里编辑 JSON 并调用 json.pretty，结果经 postMessage 返回。",
+        "permissions": ["command"],
+        "entry": "ui/playground.html",
+        "height": 380
+      }
+    ]
+  },
+  "tools": [
+    {
+      "id": "json.pretty",
+      "label": "JSON 格式化",
+      "description": "解析并格式化 JSON 文本",
+      "risk": "read",
+      "transport": { "type": "node", "entry": "./index.mjs" },
+      "timeoutMs": 5000,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": { "type": "string", "control": "textarea", "title": { "default": "JSON text", "zh": "JSON 文本" }, "description": "JSON 文本" }
+        },
+        "required": ["text"]
+      }
+    }
+  ]
+}
